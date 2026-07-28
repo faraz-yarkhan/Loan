@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Finance Analyzer — NSW / Australia</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <h1>Property Finance Analyzer</h1>
+  <p class="subtitle">Owner-occupier vs. investment comparison for NSW, Australia — mortgage repayments, stamp duty, land tax, rental yield &amp; negative gearing.</p>
+</header>
+
+<main>
+  <form id="analyzer-form" class="panel">
+    <fieldset>
+      <legend>Property</legend>
+      <div class="field">
+        <label for="propertyLink">Property listing link (optional)</label>
+        <input type="url" id="propertyLink" placeholder="https://www.realestate.com.au/property-...">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="propertyValue">Property value / purchase price ($)</label>
+          <input type="number" id="propertyValue" min="0" step="1000" required placeholder="900000">
+        </div>
+        <div class="field">
+          <label for="landValue">Land value ($, optional)</label>
+          <input type="number" id="landValue" min="0" step="1000" placeholder="From your council rates notice">
+          <small>Leave blank to estimate land as a % of price (used for land tax, investment only).</small>
+        </div>
+      </div>
+      <div class="grid-2">
+        <label class="checkbox"><input type="checkbox" id="isFirstHomeBuyer"> First home buyer (applies to owner-occupied purchase only — FHBAS)</label>
+        <label class="checkbox"><input type="checkbox" id="isForeignPurchaser"> Foreign purchaser (surcharge duty &amp; land tax apply)</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your finances</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="yourSalary">Your annual salary ($, gross)</label>
+          <input type="number" id="yourSalary" min="0" step="1000" required placeholder="130000">
+        </div>
+        <div class="field">
+          <label for="spouseSalary">Spouse's annual salary ($, gross)</label>
+          <input type="number" id="spouseSalary" min="0" step="1000" placeholder="0">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="loanAmount">Loan amount you can borrow ($)</label>
+          <input type="number" id="loanAmount" min="0" step="1000" required placeholder="720000">
+        </div>
+        <div class="field">
+          <label for="loanTermYears">Loan term (years)</label>
+          <input type="number" id="loanTermYears" min="1" max="40" value="30">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="interestRate">Interest rate — owner-occupier (% p.a.)</label>
+          <input type="number" id="interestRate" min="0" step="0.01" required placeholder="6.00">
+        </div>
+        <div class="field">
+          <label for="investmentInterestRate">Interest rate — investment (% p.a., optional)</label>
+          <input type="number" id="investmentInterestRate" min="0" step="0.01" placeholder="Defaults to owner-occ rate + 0.4%">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="repaymentType">Repayment type</label>
+          <select id="repaymentType">
+            <option value="PI">Principal &amp; Interest</option>
+            <option value="IO">Interest Only</option>
+          </select>
+        </div>
+        <div class="field" id="ioYearsField" hidden>
+          <label for="ioYears">Interest-only period (years)</label>
+          <input type="number" id="ioYears" min="1" max="10" value="5">
+        </div>
+      </div>
+
+      <details>
+        <summary>Estimate my borrowing power instead (optional cross-check)</summary>
+        <div class="grid-2">
+          <div class="field">
+            <label for="livingExpenses">Estimated annual living expenses ($)</label>
+            <input type="number" id="livingExpenses" min="0" step="500" placeholder="45000">
+          </div>
+          <div class="field">
+            <label for="otherDebts">Other annual debt repayments ($)</label>
+            <input type="number" id="otherDebts" min="0" step="500" placeholder="0">
+          </div>
+        </div>
+        <button type="button" id="estimateBorrowingBtn" class="secondary">Estimate borrowing power</button>
+        <p id="borrowingPowerResult" class="hint"></p>
+      </details>
+    </fieldset>
+
+    <fieldset>
+      <legend>Investment / rental assumptions</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="weeklyRent">Estimated weekly rent ($)</label>
+          <input type="number" id="weeklyRent" min="0" step="10" placeholder="650">
+        </div>
+        <div class="field">
+          <label for="managementFeePct">Property management fee (% of rent)</label>
+          <input type="number" id="managementFeePct" min="0" step="0.1" value="7">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="councilRates">Annual council &amp; water rates ($)</label>
+          <input type="number" id="councilRates" min="0" step="50" placeholder="2200">
+        </div>
+        <div class="field">
+          <label for="landlordInsurance">Annual landlord insurance ($)</label>
+          <input type="number" id="landlordInsurance" min="0" step="50" placeholder="600">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="strataFees">Annual strata / body corporate ($)</label>
+          <input type="number" id="strataFees" min="0" step="50" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="maintenance">Annual maintenance/repairs allowance ($)</label>
+          <input type="number" id="maintenance" min="0" step="50" placeholder="1500">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="depreciation">Annual depreciation estimate ($, optional)</label>
+          <input type="number" id="depreciation" min="0" step="100" placeholder="From a quantity surveyor report">
+        </div>
+        <div class="field">
+          <label for="ownershipSplit">Your ownership share (%)</label>
+          <input type="number" id="ownershipSplit" min="0" max="100" value="100">
+        </div>
+      </div>
+
+      <details>
+        <summary>Upfront cost assumptions (advanced)</summary>
+        <div class="grid-2">
+          <div class="field">
+            <label for="legalFees">Legal / conveyancing fees ($)</label>
+            <input type="number" id="legalFees" min="0" step="50" value="2000">
+          </div>
+          <div class="field">
+            <label for="buildingPest">Building &amp; pest inspection ($)</label>
+            <input type="number" id="buildingPest" min="0" step="50" value="600">
+          </div>
+        </div>
+        <div class="field">
+          <label for="otherUpfront">Other upfront costs ($)</label>
+          <input type="number" id="otherUpfront" min="0" step="50" value="0">
+        </div>
+      </details>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="primary">Analyze property</button>
+      <button type="button" id="resetBtn" class="secondary">Reset</button>
+    </div>
+  </form>
+
+  <section id="results" class="panel" hidden>
+    <h2>Results</h2>
+    <p id="propertyLinkOut" class="hint"></p>
+
+    <div class="comparison-summary">
+      <div class="summary-card">
+        <h3>Owner-occupied (personal)</h3>
+        <p class="big-number" id="personalMonthly">$0/mo</p>
+        <p id="personalRepaymentNote" class="hint"></p>
+      </div>
+      <div class="summary-card">
+        <h3>Investment property</h3>
+        <p class="big-number" id="investmentMonthly">$0/mo</p>
+        <p id="investmentCashflowNote" class="hint"></p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="personal">Personal</button>
+      <button type="button" class="tab-btn" data-tab="investment">Investment</button>
+    </div>
+
+    <div id="tab-personal" class="tab-content active">
+      <h3>Loan &amp; repayments</h3>
+      <table class="kv-table" id="personalLoanTable"></table>
+      <h3>Upfront purchase costs</h3>
+      <table class="kv-table" id="personalCostsTable"></table>
+      <h3>Land tax</h3>
+      <table class="kv-table" id="personalLandTaxTable"></table>
+    </div>
+
+    <div id="tab-investment" class="tab-content">
+      <h3>Loan &amp; repayments</h3>
+      <table class="kv-table" id="investmentLoanTable"></table>
+      <h3>Upfront purchase costs</h3>
+      <table class="kv-table" id="investmentCostsTable"></table>
+      <h3>Rental yield</h3>
+      <table class="kv-table" id="rentalYieldTable"></table>
+      <h3>Annual expenses</h3>
+      <table class="kv-table" id="expensesTable"></table>
+      <h3>Negative gearing analysis</h3>
+      <table class="kv-table" id="negativeGearingTable"></table>
+      <h3>Cash flow</h3>
+      <table class="kv-table" id="cashFlowTable"></table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Not financial or tax advice.</strong> This tool gives indicative estimates using simplified, publicly available NSW/Australian tax rules and default assumptions. Duty, land tax, LMI, and tax bracket figures change and are indexed over time — verify with the <a href="https://www.revenue.nsw.gov.au" target="_blank" rel="noopener">Revenue NSW</a> calculators, the <a href="https://www.ato.gov.au" target="_blank" rel="noopener">ATO</a>, and a mortgage broker / accountant / conveyancer before making a decision. All calculations run locally in your browser — no data is sent anywhere.</p>
+  <p id="lastSaved" class="hint"></p>
+</footer>
+
+<script src="js/tax.js"></script>
+<script src="js/nsw.js"></script>
+<script src="js/loan.js"></script>
+<script src="js/property.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

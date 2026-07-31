@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP Address Masker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <h1>IP Address Masker</h1>
+  <p class="subtitle">Paste text, CSV, or JSON — or drop a file — and every IPv4 and IPv6 address gets its middle segments replaced with <code>xxx</code>, keeping only the first and last. Runs entirely in your browser; nothing is uploaded anywhere.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="field">
+      <label for="fileInput">Load a file (.txt, .csv, .json, .log — optional)</label>
+      <input type="file" id="fileInput" accept=".txt,.csv,.json,.log,text/plain,text/csv,application/json">
+    </div>
+
+    <div class="field">
+      <label for="inputText">Or paste input here</label>
+      <textarea id="inputText" rows="12" spellcheck="false" placeholder="Paste plain text, CSV rows, or JSON containing IP addresses..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="maskBtn" class="primary">Mask IP addresses</button>
+      <button type="button" id="clearBtn">Clear</button>
+      <span id="fileName" class="file-name"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <div class="result-header">
+      <h2>Result</h2>
+      <span id="stats" class="stats"></span>
+    </div>
+    <textarea id="outputText" rows="12" spellcheck="false" readonly></textarea>
+    <div class="actions">
+      <button type="button" id="copyBtn">Copy to clipboard</button>
+      <button type="button" id="downloadBtn">Download result</button>
+      <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="panel examples">
+    <h2>Examples</h2>
+    <ul>
+      <li><code>192.168.1.100</code> &rarr; <code>192.xxx.xxx.100</code></li>
+      <li><code>203.0.113.5/24</code> &rarr; <code>203.xxx.xxx.5/24</code></li>
+      <li><code>2001:0db8:85a3:0000:0000:8a2e:0370:7334</code> &rarr; <code>2001:xxx:xxx:xxx:xxx:xxx:xxx:7334</code></li>
+      <li><code>2001:db8::1</code> &rarr; <code>2001:xxx::1</code></li>
+      <li><code>::ffff:192.168.1.1</code> &rarr; <code>::xxx:192.xxx.xxx.1</code></li>
+    </ul>
+    <p class="note">Masking is applied as plain text substitution, so it works the same way inside CSV cells, JSON string values, and log lines — no need to tell the tool which format you're using. IP addresses embedded in filenames, URLs, or column headers are matched too.</p>
+  </section>
+</main>
+
+<script src="js/mask.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

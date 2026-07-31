@@ -1,5 +1,9 @@
 # Property Finance Analyzer (NSW / Australia)
 
+> This repo also contains an unrelated tool, [`ip-masker/`](ip-masker/) — a
+> client-side app that redacts IPv4/IPv6 addresses in text, CSV, or JSON
+> input. See [`ip-masker/README.md`](ip-masker/README.md).
+
 A local, no-backend web app that compares buying a specific property as an
 **owner-occupied (personal)** home vs. an **investment property**, using
 NSW/Australian rules for stamp duty, land tax, borrowing costs, rental
